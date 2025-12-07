@@ -1,0 +1,1777 @@
+<html>
+<head>
+  <base href>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Festa de Aniversário - Isa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Satisfy&amp;display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+      background: url('https://i.ibb.co/W2LB0X9/09f8b2c2-45e8-4eef-aa15-924b69e8ef8c.jpg') no-repeat center center;
+      background-size: cover;
+      transition: background-image 1s ease;
+    }
+
+    #game-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #dialogue-box {
+      width: 90%;
+      background: rgba(0, 0, 0, 0.8); 
+      color: white;
+      border: 2px solid white;
+      border-radius: 10px;
+      position: absolute;
+      bottom: 15%;  
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      z-index: 1000;
+    }
+
+    #choices-container {
+      display: none;
+      width: 90%;
+      position: absolute;
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .choice-btn {
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      border: 2px solid white;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    .choice-btn:hover {
+      transform: scale(1.02);
+    }
+
+    #character-name {
+      font-weight: bold;
+      color: #9370DB;
+    }
+
+    #character-sprite {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 85vh;
+    }
+
+    #gift-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #gift-box {
+      display: none;
+      width: 200px;
+      height: 200px;
+      background: #888888;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    #gift-box:hover {
+      transform: scale(1.05); 
+    }
+
+    #gift-image {
+      display: none;
+      max-width: 90%;
+      max-height: 90vh;
+      position: relative;
+      border-radius: 10px;
+    }
+
+    #close-button {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 2001;
+      padding: 5px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+    }
+
+    #close-button:hover {
+      background: rgba(0,0,0,0.8);
+    }
+
+    .gift-container {
+      position: relative;
+    }
+
+    .navigation-button {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 1001;
+      transition: transform 0.3s ease;
+    }
+
+    .navigation-button img {
+      width: 60px;
+      height: auto;
+    }
+
+    .navigation-button:hover {
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .button-tooltip {
+      position: absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+      margin-right: 10px;
+      font-size: 16px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .navigation-button:hover .button-tooltip {
+      opacity: 1;
+    }
+
+    #letter-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #letter-content {
+      font-family: 'Satisfy', cursive;
+      font-size: 1.2em;
+      line-height: 1.5;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 80%;
+      position: relative;
+      white-space: pre-line;
+    }
+
+    @media (max-width: 768px) {
+      #dialogue-box, #choices-container {
+        width: 95%;
+        font-size: 1rem;
+        bottom: 15%;  
+        padding: 12px;
+      }
+      
+      #character-sprite {
+        height: 60vh;
+      }
+    }
+  </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const bgmPlayer = new Audio('/ssstik.io_1765144718253.mp3 (1).mp4');
+      bgmPlayer.loop = true;
+      bgmPlayer.volume = 0.3; // Low volume as requested
+      
+      const kitchenDialogues = [{
+        name: "Nathaniel",
+        text: "Pensei que você poderia usar para seus escritos. Sei que tem interesse em literatura.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png",
+        background: "https://i.ibb.co/Gn8JZdv/3d21764041e4ad2c729d542a328f2cdc.jpg"
+      }, {
+        name: "Rosalya",
+        text: "Que capa linda!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      }, {
+        name: "Castiel",
+        text: "Uau, que...original",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Nathaniel",
+        text: "Alguma objeção ao meu presente?",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Castiel",
+        text: "Objeção? Por que eu teria uma objeção? Só acho engraçado como você sempre aparece querendo impressionar.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Nathaniel",
+        text: "Impressionar? Interessante perspectiva Castiel.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/8Lb5Ptz4/61-Sem-T-tulo-20250614095434.png"
+      }, {
+        name: "Nathaniel",
+        text: "Talvez você devesse tentar se esforçar mais também.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Priya",
+        text: "Pessoal...",
+        nameColor: "#9AFFFF",
+        sprite: "https://i.ibb.co/HprB3sR/Priya-Baile2.png"
+      }, {
+        name: "Castiel",
+        text: "Tch! Sempre com essa sua superioridade, né?",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Nathaniel",
+        text: "Não é superioridade, Castiel. É apenas maturidade.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Isa",
+        text: "(Claro que eles tinham que transformar tudo em uma batalha de egos.)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Parabéns pra mim, né? A estrela da festa completamente ignorada porque dois caras não conseguem superar o passado)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Nina aparece correndo com o celular na mão)",
+        sprite: "https://i.ibb.co/ymjdBbLf/214-2b72c9cde980a344.png"
+      }, {
+        name: "Isa",
+        text: "(Finalmente... alguém pra acabar com essa palhaçada)",
+        sprite: "https://i.ibb.co/cht2Gkgs/212-55913975438e96de.png"
+      }, {
+        name: "Nina",
+        text: "Gente! Consegui umas fotos incríveis do Lysandre no palco e...",
+        nameColor: "#eb7fbc",
+        sprite: "https://i.ibb.co/ymjdBbLf/214-2b72c9cde980a344.png"
+      }, {
+        name: "Nina",
+        text: "O que está acontecendo aqui?",
+        nameColor: "#eb7fbc",
+        sprite: "https://i.ibb.co/cht2Gkgs/212-55913975438e96de.png"
+      }, {
+        name: "Priya",
+        text: "Nada demais, Nina. Como estão as fotos?",
+        nameColor: "#9AFFFF",
+        sprite: "https://i.ibb.co/HprB3sR/Priya-Baile2.png"
+      }, {
+        name: "Nathaniel",
+        text: "Isa, você está linda hoje.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Nathaniel",
+        text: "Esse vestido combina perfeitamente com você.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/8Lb5Ptz4/61-Sem-T-tulo-20250614095434.png"
+      }, {
+        name: "Castiel",
+        text: "...",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Rosalya",
+        text: "Eu que escolhi! Sabia que ficaria perfeito nela.",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      }, {
+        name: "Castiel",
+        text: "Nossa, que interesse repentino em elogios...",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Nathaniel",
+        text: "Não vejo problema em elogiar quando é merecido.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Isa",
+        text: "(O Castiel está... com ciúmes dos elogios que o Nathaniel está me fazendo?)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Nina",
+        text: "Gente, vocês estão estranhos... Aconteceu alguma coisa?",
+        nameColor: "#eb7fbc",
+        sprite: "https://i.ibb.co/cht2Gkgs/212-55913975438e96de.png"
+      }, {
+        name: "Castiel",
+        text: "Nada que você precise se preocupar.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Nathaniel",
+        text: "Castiel, se tem algo incomodando você, pode falar diretamente.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Isa",
+        text: "(Notas: Finge que ele tá azul, não tem ele azul com essa roupa 🙄)",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Castiel",
+        text: "Pode deixar que quando tiver algo para falar, eu falo.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "(Por que o Castiel está sendo tão hostil? E o Nathaniel não está facilitando...)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Rosalya",
+        text: "Gente, sério?!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Nathaniel",
+        text: "Castiel, se você tem algo contra mim, podemos resolver isso como homens civilizados.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Rosalya",
+        text: "CHEGA!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Isa",
+        text: "(Todos param e olham para Rosa, surpresos com seu tom firme.)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "(Caramba, que voz de 'mãe brava' foi essa? Até o DJ diminuiu o som. Que medo)",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Rosalya",
+        text: "Vocês dois estão agindo como crianças! É a festa de aniversário da Isa e vocês estão aqui medindo força como dois galos briguentos!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Isa",
+        text: "(Rosa está realmente brava... nunca a vi assim)",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Isa",
+        text: "(Meu Deus, por que eu estou com tanta vontade de rir!?)",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Castiel",
+        text: "Ei, eu não comecei...",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Rosalya",
+        text: "NÃO ME INTERESSA quem começou! Vocês estão estragando a festa que passamos SEMANAS organizando!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Nathaniel",
+        text: "Rosalya, você tem razão...",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Rosalya",
+        text: "Claro que eu tenho razão! Olhem ao redor! As pessoas estão parando de dançar para olhar o show de vocês!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Rosalya",
+        text: "Vocês dois vão se comportar AGORA ou eu os expulso da festa eu mesma! E não pensem que estou brincando!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Isa",
+        text: "(Uau. Isso foi... intenso. Rosa acabou de me dar o melhor presente de aniversário: paz.)",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Castiel",
+        text: "Tch... Tá bom. Mas a culpa não é minha se o Sr. Perfeição não sabe a hora de parar.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Isa",
+        text: "(Nathaniel ajeita seu traje e retoma a compostura.)",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Nathaniel",
+        text: "Não tenho intenção de estragar a festa da Isa. Minhas sinceras desculpas, Rosalya. E a você também, Isa.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Rosalya",
+        text: "Ótimo.. Agora, Castiel, vá procurar o Lysandre e certifique-se de que a Nina não o tenha amarrado em um poste. Nathaniel, faça o favor de ir socializar com o resto dos convidados. Longe um do outro!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+      }, {
+        name: "Castiel",
+        text: "Certo, certo. Só por você, Isa.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(Ele sai, lançando um último olhar severo para Nathaniel antes de ir em direção ao palco.)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Nathaniel",
+        text: "Nos falamos mais tarde, Isa. E obrigada de novo pelo convite.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Isa",
+        text: "(Nathaniel se afasta, indo conversar com um grupo de pessoas perto da mesa de comes e bebes)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Ufa. Rosalya salvou o dia de um desastre total. E o Castiel... ele realmente estava com ciúmes. Isso é bom, não é?)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png",
+        showChoices14: true
+      }, {
+        name: "Isa",
+        text: "(Priya e Rosalya me puxam gentilmente para longe do centro do salão, onde a música já está voltando a animar)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png",
+        background: "https://i.ibb.co/twVVScjb/image.png"
+      }, {
+        name: "Priya",
+        text: "Mudando de assunto, ainda faltam algumas pessoas que queriam te entregar presentes.",
+        nameColor: "#9AFFFF",
+        sprite: "https://i.ibb.co/tJk1b85/Priya-Baile2a.png"
+      }, {
+        name: "Isa",
+        text: "(Kentin se aproxima, um pouco sem jeito, mas sorrindo calorosamente.)",
+        sprite: "https://i.ibb.co/rG8ZPwXK/image.png"
+      }, {
+        name: "Kentin",
+        text: "Oi, Isa. Feliz aniversário.",
+        nameColor: "#556B2F",
+        sprite: "https://i.ibb.co/5W970c4Q/image.png"
+      }, {
+        name: "Kentin",
+        text: "Você está... linda",
+        nameColor: "#556B2F",
+        sprite: "https://i.ibb.co/rG8ZPwXK/image.png"
+      }, {
+        name: "Isa",
+        text: "(Ele estende uma pequena caixa que parece ter algo feito à mão)",
+        sprite: "https://i.ibb.co/HLNRNDGk/image.png"
+      }, {
+        name: "Isa",
+        text: "(abrir)",
+        sprite: "https://i.ibb.co/HLNRNDGk/image.png",
+        showGift: true
+      }, {
+        name: "Isa",
+        text: "(É um pequeno chaveiro de soldadinho de chumbo, feito de tecido e costurado com cuidado)",
+        sprite: "https://i.ibb.co/HLNRNDGk/image.png"
+      }, {
+        name: "Kentin",
+        text: "É... é um soldadinho de chumbo para te lembrar que você tem sempre alguém que vai te proteger",
+        nameColor: "#556B2F",
+        sprite: "https://i.ibb.co/wN0Z5CbD/Kentin2-E9.webp"
+      }, {
+        name: "Rosalya",
+        text: "Aww Isso é a coisa mais doce que eu já vi!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      }, {
+        name: "Isa",
+        text: "(Que presente adorável! O Kentin é mesmo um amor)",
+        sprite: "https://i.ibb.co/wN0Z5CbD/Kentin2-E9.webp"
+      }, {
+        name: "Isa",
+        text: "Eu adorei, Kentin!",
+        sprite: "https://i.ibb.co/fJ3kMHP/Kentin2-E4.webp"
+      }, {
+        name: "Kentin",
+        text: "Fico feliz que você gostou, você sempre me apoiou",
+        nameColor: "#556B2F",
+        sprite: "https://i.ibb.co/ZpmdnCm4/Kentin2-E5.webp"
+      }, {
+        name: "Isa",
+        text: "(Com toda essa confusão, ainda não tive tempo de guardar o caderno do Nathaniel junto dos outros presentes.)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Rosalya se inclina em direção a mim)",
+        sprite: "https://i.ibb.co/T2nHy1f/37-Sem-T-tulo-20250109131304.png"
+      }, {
+        name: "Rosalya",
+        text: "Falando em proteção... Você sente que está sendo observada?",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+      }, {
+        name: "Isa",
+        text: "Por que você diz isso, Rosa?",
+        sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+      }, {
+        name: "Rosalya",
+        text: "Seu \"idiota favorito\" está nos encarando como se fossêmos queimar o seu vestido",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/jkdS059/Rosalya-Baile4.png"
+      }, {
+        name: "Rosalya",
+        text: "O ciúmes é uma coisa linda de se ver",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      }, {
+        name: "Isa",
+        text: "(Eu vejo Castiel de longe, supervisionando a Nina, mas claramente olhando para nossa direção)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "(Castiel, aparentemente, diz algo para Nina e então caminha, com a mão no bolso, vindo até nós)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "(O Castiel para ao meu lado e diz com a voz baixa)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Castiel",
+        text: "O que é isso na sua mão?",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "É o presente do Nathaniel. Não tive tempo de guardar junto com os outros",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Castiel",
+        // use rawHtml to tilt the word "útil"
+        text: 'Claro que é. Algo... <span style="display:inline-block; transform:skewX(-15deg); font-style:normal">"útil"</span>. E esse soldadinho ridículo?',
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png",
+        rawHtml: true
+      }, {
+        name: "Kentin",
+        text: "É um presente de amigo, Castiel. Eu que fiz.",
+        nameColor: "#556B2F",
+        sprite: "https://i.ibb.co/MxHQqYq2/Kentin2-E8.webp"
+      }, {
+        name: "Castiel",
+        text: "Você gostou desse... pedaço de pano?",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "(Ai, Castiel! Você está sendo infantil!)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png",
+        showChoices15: true
+      },
+
+      // Added dialogue sequence: Castiel revealing the pick and Isa's reactions
+      {
+        name: "Isa",
+        text: "(Castiel, então, saca algo do seu próprio bolso, um item pequeno e que ele parecia estar escondendo.)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Isa",
+        text: "(Ele fala com a voz mais baixa, quase um sussurro)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      }, {
+        name: "Castiel",
+        text: "Eu ainda não terminei de te dar o meu. Porque o meu é só para você, não para esses outros verem",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(Uma caixa de veludo... Meu coração está acelerado!)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(O jeito que ele falou... \"O meu é só para você, não para esses outros verem.\" Castiel nunca se importou com o que os outros pensavam, mas a voz dele está grave, mais baixa, íntima. Isso é sério.)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Será que ele vai dizer? Será que ele vai me perguntar, na frente de todo mundo, mas ao mesmo tempo em segredo? \"Você quer ser minha namorada?\" Não, isso é bobagem. Ele diria de um jeito muito mais... \"Castiel\")",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Ele vai abrir. E eu vou ver o que é. Meu rosto deve estar vermelho-fogo, sinto o calor subir até as orelhas. Não consigo respirar direito.)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(Uma... palheta?)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(Não é um anel. Não é um colar. É a palheta dele. Aquela... a que ele usa o tempo todo. A de caveira, que está gasta de tanto tocar. A palheta mais importante do mundo para ele.)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Castiel",
+        text: "É a minha palheta da sorte. Eu não toco sem ela desde que a comprei.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "(Peraí. Eu achei que..)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "(O choque é momentâneo, e uma pequena pontada de... decepção? Não. Expectativa frustrada, sim. Eu realmente achei que ele fosse me pedir em namoro! Que idiota que eu sou)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "(Mas, espera. A palheta dele.)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Ele me deu a palheta da sorte dele! Ele nunca deixa ninguém nem tocar nela!)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(É a coisa mais Castiel que ele poderia fazer)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Isa",
+        text: "(Olho para ele, com a palheta na mão. Ele sorri de canto, aquele sorriso raro e que só ele dá)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Castiel",
+        text: "Se você perder, eu te mato.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+
+      // New entries added per user request: Rosalya brings Isa to socialize and introduces Ane & Sofi
+      {
+        name: "Rosalya",
+        text: "Ok, vocês dois! O momento fofo acabou! Isa, temos que ir socializar! Afinal, é a sua festa!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      },
+      {
+        name: "Isa",
+        text: "(Castiel revira os olhos)",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+      },
+      {
+        name: "Castiel",
+        text: "Estraga-prazeres...",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Rosalya",
+        text: "Aliás, suas outras melhores amigas chegaram! Elas estavam me ajudando com uma última surpresinha na mesa principal!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      },
+      {
+        name: "Ane",
+        text: "Feliz aniversário, Isa!",
+        nameColor: "#ADD8E6",
+        sprite: "https://i.ibb.co/ymvF9wMB/image.png"
+      },
+      {
+        name: "Sofi",
+        text: "Feliz aniversárioo!",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+      {
+        name: "Isa",
+        text: "Que bom que vocês vieram! Onde vocês estavam?",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+      {
+        name: "Ane",
+        text: "Estávamos garantindo que os docinhos não acabassem! Mas principalmente, estávamos de olho na movimentação do seu ruivo favorito",
+        sprite: "https://i.ibb.co/chHWDg8t/image.png"
+      },
+      {
+        name: "Castiel",
+        text: "O que foi? Estão me vigiando também?",
+        sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png",
+        nameColor: "#ff4d4d"
+      },
+      {
+        name: "Sofi",
+        text: "Alguém tem que garantir que você não assuste os convidados com seu mau humor.",
+        sprite: "https://i.ibb.co/KjqLhXGP/image.png",
+        nameColor: "#FF7F7F"
+      },
+      {
+        name: "Ane",
+        text: "Ah, e a propósito, onde está o Armin?",
+        sprite: "https://i.ibb.co/8gKFgPTh/image.png"
+      },
+      {
+        name: "Ane",
+        text: "Ele disse que tinha umas coisas para me mostrar... no canto da sala de jogos.",
+        sprite: "https://i.ibb.co/chHWDg8t/image.png"
+      },
+      {
+        name: "Isa",
+        text: "A última vez que o vi, ele estava na sala de jogos",
+        sprite: "https://i.ibb.co/ymvF9wMB/image.png"
+      },
+      {
+        name: "Ane",
+        text: "Ótimo! Te vejo em um minuto!",
+        sprite: "https://i.ibb.co/chHWDg8t/image.png"
+      },
+      {
+        name: "Isa",
+        text: "(Ane se afasta rapidamente, em busca de Armin)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      },
+
+      // New family / sparkle sequence added per request
+      {
+        name: "Isa",
+        text: "(Sofi se volta para mim, pronta para puxar assunto, quando de repente uma nuvem de purpurina parece surgir \"do nada.\")",
+        sprite: "https://i.ibb.co/KjqLhXGP/image.png"
+      },
+      {
+        name: "Tia Agatha",
+        text: "Oh! Minha querida!",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/Zp1JDfT9/image.png"
+      },
+      {
+        name: "Rosalya",
+        text: "Uau, Isa! Sua família é... animada!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/T2nHy1f/37-Sem-T-tulo-20250109131304.png"
+      },
+      {
+        name: "Castiel",
+        text: "Mas que diabos é isso agora? Um show de mágica infantil?",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Isa",
+        text: "(Tia agatha ignora o sarcasmo e encara Castiel de cima a baixo)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Tia Agatha",
+        text: "E quem é esse \"bad boy\" de liquidação aqui? Hummmm... Deixa eu adivinhar!",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/wrsgzK0M/image.png"
+      },
+      {
+        name: "Isa",
+        text: "(Tia Agatha, me olhando com um sorriso malicioso, me pergunta:)",
+        sprite: "https://i.ibb.co/wrsgzK0M/image.png"
+      },
+      {
+        name: "Tia Agatha",
+        text: "Minha querida, como estão os namoradinhos?",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/Zp1JDfT9/image.png"
+      },
+      {
+        name: "Sofi",
+        text: "*ATENÇÃO! Essa cena vem com um vídeo especial, preparado por mim! Vai no zapi que eu te mando!*",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+
+      // New Tia Agatha / Isa sequence and choice trigger
+      {
+        name: "Tia Agatha",
+        text: "Então, querida! É esse o tal do namoradinho que está tirando o seu sono? Ou é aquele loirinho engomado? Porque eu vi um rapaz de cabelo azul ali no canto e fiquei na dúvida...",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/CKhCh6Kr/image.png"
+      },
+      {
+        name: "Isa",
+        text: "(Tia, eu acho que esse \"rapaz de cabelo azul\" tem um notícia bem engraçada para te dar...)",
+        sprite: "https://i.ibb.co/CKhCh6Kr/image.png"
+      },
+      {
+        name: "Isa",
+        text: "(E também, por que você tem que falar essas coisas na frente dele?!)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Isa",
+        text: "[escolha]",
+        sprite: "https://i.ibb.co/CKhCh6Kr/image.png",
+        showChoices16: true
+      },
+
+      {
+        name: "Tia Agatha",
+        text: "Cuida bem dela, hein, Rapaz-Problema! Se fizer minha sobrinha chorar, eu transformo essa sua guitarra numa vassoura!",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/CKhCh6Kr/image.png"
+      },
+      {
+        name: "Castiel",
+        text: "Essa mulher é maluca, Isa. De onde ela saiu?",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Isa",
+        text: "Desculpa, Castiel... Ela é... única.",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Tia Agatha",
+        text: "Bom, já fiz minha aparição e causei o caos! Toma aqui, querida, um presentinho para ajudar na festa!",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/CKhCh6Kr/image.png"
+      },
+      {
+        name: "Isa",
+        text: "(Você ganhou: 200 pa e um chapéu de festa ridículo!)",
+        sprite: "https://i.ibb.co/Zp1JDfT9/image.png"
+      },
+      {
+        name: "Tia Agatha",
+        text: "Tchauzinho!",
+        nameColor: "#FF1493",
+        sprite: "https://i.ibb.co/Zp1JDfT9/image.png"
+      },
+      {
+        name: "Isa",
+        text: "(Assim como surgiu, Agatha desaparece na multidão em direção aos cupcakes.)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      },
+      {
+        name: "Sofi",
+        text: "Meu Deus, Isa! Ela é icônica. O Castiel ficou sem palavras pela primeira vez na vida!",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+      {
+        name: "Castiel",
+        text: "Sem palavras por medo de ser transformado em sapo. Olha, Isa, sua festa tá ficando perigosa demais pro meu gosto!",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Rosalya",
+        text: "Ah, deixa de drama! Mas ela tem razão em uma coisa: cuida bem da Isa. Agora vai lá, vai ver se o Lysandre não se perdeu por aí",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+      },
+      {
+        name: "Isa",
+        text: "(Castiel me dá um olhar cúmplice, uma mistura de \"sua família é doida\" e \"eu gosto de você mesmo assim\")",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      },
+      {
+        name: "Castiel",
+        text: "Tenta não deixar sua tia me enfeitiçar até a hora da dança.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      },
+      {
+        name: "Isa",
+        text: "(Ele sai andando, com as mãos nos bolsos, mas consigo perceber que ele está rindo sozinho.)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      },
+      {
+        name: "Isa",
+        text: "(Ainda bem que ele levou na esportiva... A Tia Agatha é um furacão, mas pelo menos quebrou o gelo)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      },
+
+      // New sequence: laughter, Sofi comments, toasts, and Ane/Armin banter
+      {
+        name: "Isa",
+        text: "(Assim que Castiel se afasta e a nuvem de purpurina da Tia Agatha assenta, eu, Rosalya e Sofia se entreolhamos. Há um segundo de silêncio, e então nós três caimos na risada)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      },
+      {
+        name: "Isa",
+        text: "(Sofi fala limpando uma lágrima de riso)",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+      {
+        name: "Sofi",
+        text: "Isa, eu juro por tudo... \"Bad boy de liquidação\"? Eu vou tatuar essa frase. Sua tia é o minha nova ídola!",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/KjqLhXGP/image.png"
+      },
+      {
+        name: "Isa",
+        text: "Eu queria cavar um buraco e me enfiar dentro! Ela não tem filtro nenhum! E aquela pergunta dos namoradinhos? Na frente dele?!",
+        sprite: "https://i.ibb.co/KjqLhXGP/image.png"
+      },
+      {
+        name: "Rosalya",
+        text: "Mas vocês viram a reação dele? O Castiel de um ano atrás teria xingado e ido embora. Esse aí? Ele riu, Isa. Ele riu",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      },
+      {
+        name: "Isa",
+        text: "(É verdade... Ele levou na brincadeira. Talvez ele esteja mesmo mudando...)",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      },
+      {
+        name: "Isa",
+        text: "(Sofi pega três bebidas sem álcool de uma bandeja que passava)",
+        sprite: "https://i.ibb.co/KjqLhXGP/image.png"
+      },
+      {
+        name: "Sofi",
+        text: "Um brinde ao Castiel sobrevivendo ao teste da família! Mas vem cá... falando em sobreviventes e desaparecidos... alguém viu a Ane?",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+      {
+        name: "Isa",
+        text: "(É verdade, Já faz um bom tempo que a Ane foi \"resgatar\" o Armin)",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      },
+      {
+        name: "Isa",
+        text: "Ela disse que seria rápido, só ia buscar ele na sala de jogos.",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      },
+      {
+        name: "Rosalya",
+        text: "Ah, \"rápido\". Você sabe como é o Armin. Ele provavelmente mostrou pra ela um... \"cheat code\" novo. Ou talvez eles estejam presos em uma \"cutscene\" que não dá para pular",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/jkdS059/Rosalya-Baile4.png"
+      },
+      {
+        name: "Sofi",
+        text: "É, e conhecendo a Ane, ela não está com pressa nenhuma de dar \"Game Over\" nessa partida. Deixa eles!",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/Nd8vRsSH/image-removebg-preview.png"
+      }
+      , {
+        name: "Isa",
+        text: "(Nathaniel toca levemente no ombro da Rosalya)",
+        sprite: "https://i.ibb.co/VLNBqQK/Rosalya-Baile2.png"
+      }, {
+        name: "Nathaniel",
+        text: "Desculpe interromper a reunião das meninas, mas... Rosalya, houve algum problema com o buffet?",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Rosalya",
+        text: "Problema? Claro que não, Nath! Por quê?",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/T2nHy1f/37-Sem-T-tulo-20250109131304.png"
+      }, {
+        name: "Nathaniel",
+        text: "Pelo cronograma, o bolo já deveria estar posicionado. Não quero que atrase o parabéns e os convidados comecem a ir embora. Eu posso ir lá na cozinha verificar se...",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/vxkJbvkF/1039-ef7ea3bb23e03e8b.png"
+      }, {
+        name: "Sofi",
+        text: "Não! Quer dizer... não precisa! O bolo está... descansando! É um bolo muito delicado!",
+        nameColor: "#FF7F7F",
+        sprite: "https://i.ibb.co/6cscdF39/image.png"
+      }, {
+        name: "Isa",
+        text: "(Bolo descansando? A Sofi não sabe mentir sob pressão...)",
+        sprite: "https://i.ibb.co/6cscdF39/image.png"
+      }, {
+        name: "Rosalya",
+        text: "Exatamente! É uma questão do tempo certo, Nathaniel. Confie em mim.",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+      }, {
+        name: "Nathaniel",
+        text: "Tudo bem. Se você diz. Eu só quero que tudo saia perfeito para você hoje, Isa. Não quero que nada dê errado na sua noite.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/xqhv9DNt/image.png"
+      }, {
+        name: "Isa",
+        text: "(Antes que eu possa responder, uma risada seca vem de trás de Nathaniel)",
+        sprite: "https://i.ibb.co/xqhv9DNt/image.png"
+      }, {
+        name: "Castiel",
+        text: "Incrível. Até numa festa você consegue agir como se estivesse inspecionando o corredor da escola.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Nathaniel",
+        text: "Eu estou garantindo que a Isa tenha a festa que merece, Castiel. Alguém precisa ser responsável aqui.",
+        nameColor: "#daa520",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Isa",
+        text: "(Nota: Ele ta assim 🤦 😨 )",
+        sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+      }, {
+        name: "Castiel",
+        text: "A Isa quer se divertir, não preencher um formulário de satisfação. Você está entediando a aniversariante",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Isa",
+        text: "(Lá vamos nós de novo... Eles não conseguem ficar dois minutos no mesmo espaço sem trocar farpas.)",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Isa",
+        text: "(Castiel se volta para mim e estendende a mão)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Castiel",
+        text: "Vem. Vamos sair de perto desse clima de reunião de grêmio estudantil.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "[escolha]",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png",
+        showChoices17: true
+      },
+      // Start of new sequence after Choice 17
+      {
+        name: "Isa",
+        text: "(O Castiel fala baixinho, no meu ouvido)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Castiel",
+        text: "Tem uma varanda lá fora que está bem mais silenciosa. Quero te dar um momento de paz.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(Castiel me guia até uma varanda lateral, que estava vazia e oferecia uma vista linda das luzes do salão e do céu da tarde)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png",
+        background: "https://i.ibb.co/C5CFFjxB/image.png",
+        startBGM: true
+      }, {
+        name: "Isa",
+        text: "(Ele solta minha mão, mas continua perto)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Castiel",
+        text: "Viu? Sem galos brigando, sem gamers escondidos, sem Nina obcecada. Só a gente",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "Você é terrível! Mas obrigada. Eu precisava disso.",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(Castiel se encosta ao parapeito, olhando para mim)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Castiel",
+        text: "Feliz aniversário, de verdade",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "(Ele dá um passo na minha direção)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Castiel",
+        text: "Você não tem ideia, tem? Você nunca tem ideia do que faz comigo, garotinha.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "(O quê...?)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Castiel",
+        text: "Olha... Eu sei que sou um idiota na maioria das vezes. E eu não sou bom com palavras como o Lysandre, ou com presentes caros como...",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Isa",
+        text: "(O Castiel hesitando? Isso é raro.)",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Castiel",
+        text: "Mas, Isa... você é a única pessoa que me faz querer ser menos idiota. A única que me faz querer vir para essas festas de \"gente normal\".",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Castiel",
+        text: "Você me faz sentir... tipo a música que eu quero tocar de novo e de novo",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }, {
+        name: "Castiel",
+        text: "Eu não sei ser príncipe encantado. Eu vou continuar sendo um idiota, vou continuar reclamando e arrumando briga. Mas... eu quero ser o \"seu\" idiota",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Isa",
+        text: "[ver imagem]",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png",
+        showImageOverlay: true,
+        imageUrl: "https://i.ibb.co/1tWs0tZB/image.png"
+      }, {
+        name: "Isa",
+        text: "(De repente, a porta da varanda se escancara com um estrondo)",
+        sprite: "https://i.ibb.co/spMmN7YC/49-Sem-T-tulo-20250406063555.png"
+      }, {
+        name: "Rosalya",
+        text: "ACHEI VOCÊS! Pelo amor de Deus, parem de se agarrar um minuto!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Castiel",
+        text: "Tch. Maldição, Rosalya!",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Rosalya",
+        text: "Não tenho tempo para a sua TPM, Castiel! Precisamos de Isa no salão! Decidimos fazer alguns jogos!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Isa",
+        text: "(Um jogo? O que será que a Rosa inventou dessa vez?)",
+        sprite: "https://i.ibb.co/LY3YDM2/Rosalya-Baile1.png"
+      }, {
+        name: "Rosalya",
+        text: "Além disso, você precisa voltar e socializar, Isa! Tem um monte de gente que mal conseguiu te dar um \"oi\" decente! Eles estão lá com presentes na mão, esperando pela aniversariante!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/FxHrKML/37-Sem-T-tulo-20250109130802.png"
+      }, {
+        name: "Castiel",
+        text: "Eles que esperem. Ela está ocupada.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+      }, {
+        name: "Rosalya",
+        text: "Castiel, a festa não é só para o seu show de ciúmes! É para os amigos dela! A Nina está quase subindo nas costas do Lysandre de tanta euforia, e >você< tem que voltar para supervisionar sua fotógrafa oficial!",
+        nameColor: "#9ca3d6",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Isa",
+        text: "(Ela usou a \"carta Nina\" de novo!)",
+        sprite: "https://i.ibb.co/b6MBXFr/36-Sem-T-tulo-20250108173159.png"
+      }, {
+        name: "Isa",
+        text: "(Eu sorrio e pego na mão do Castiel)",
+        sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+      }, {
+        name: "Castiel",
+        text: "Certo. Mas você me deve um momento. E sem interrupções da próxima vez.",
+        nameColor: "#ff4d4d",
+        sprite: "https://i.ibb.co/C0mFB9g/1044-9331d33063ea335d-1.png"
+      }
+      ];
+
+      const choices14 = [{
+        text: "Você é incrível, Rosa!",
+        response: {
+          name: "Rosalya",
+          text: "Alguém tinha que fazer isso, não é? Vamos esquecer isso e aproveitar.",
+          nameColor: "#9ca3d6",
+          sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+        }
+      }, {
+        text: "Isso foi... intenso.",
+        response: {
+          name: "Priya",
+          text: "Às vezes, eles agem como cães e gatos... Mas a Rosa pôs ordem na casa!",
+          nameColor: "#9AFFFF",
+          sprite: "https://i.ibb.co/Fn5XQR7/Priya-Baile9.png"
+        }
+      }, {
+        text: "Sorrir para Rosalya com admiração",
+        response: {
+          name: "Rosalya",
+          text: "Não se preocupe, amiga. Eles se merecem. O importante é que sua festa continue.",
+          nameColor: "#9ca3d6",
+          sprite: "https://i.ibb.co/B6bkBmS/Rosalya-Baile5.png"
+        }
+      }];
+
+      const choices15 = [{
+        text: "Gosto de todos os presentes, Castiel.",
+        response: {
+          name: "Castiel",
+          text: "E do meu, você gostou?",
+          nameColor: "#ff4d4d",
+          sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+        }
+      }, {
+        text: "Sim, e acho o soldadinho fofo.",
+        response: {
+          name: "Castiel",
+          text: "Fofo. Essa palavra te define, não ele.",
+          nameColor: "#ff4d4d",
+          sprite: "https://i.ibb.co/GvVvLdDR/65-Sem-T-tulo-20250719075450.png"
+        }
+      }, {
+        text: "*Murmurar* Não precisa ficar com ciúmes...",
+        response: {
+          name: "Castiel",
+          text: "Não estou com ciúmes. Só não gosto que esses idiotas fiquem dando presentes... úteis para você.",
+          nameColor: "#ff4d4d",
+          sprite: "https://i.ibb.co/Cv0msc9/1046-4fa606589933c050-1.png"
+        }
+      }];
+
+      const choices16 = [
+        {
+          text: "Tia, menos, por favor!",
+          response: {
+            name: "Agatha",
+            text: "Ah, querida, não seja tímida! Na sua idade eu já tinha três pretendentes!",
+            nameColor: "#FF1493",
+            sprite: "https://i.ibb.co/Zp1JDfT9/image.png"
+          }
+        },
+        {
+          text: "Ele é só meu amigo, tia!",
+          response: {
+            name: "Castiel",
+            text: "Amigo? Sei...",
+            nameColor: "#ff4d4d",
+            sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+          }
+        },
+        {
+          text: "Ficar vermelha e não dizer nada.",
+          response: {
+            name: "Sofi",
+            text: "Acho que o silêncio dela já respondeu, tia Agatha!",
+            nameColor: "#FF7F7F",
+            sprite: "https://i.ibb.co/KjqLhXGP/image.png"
+          }
+        }
+      ];
+
+      const choices17 = [
+        {
+          text: "Castiel, ele só está preocupado comigo.",
+          response: {
+            name: "Castiel",
+            text: "Ele se preocupa demais e vive de menos. Vamos logo.",
+            nameColor: "#ff4d4d",
+            sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+          }
+        },
+        {
+          text: "O que você vai aprontar agora?",
+          response: {
+            name: "Castiel",
+            text: "Algo muito melhor do que discutir o horário do bolo, te garanto.",
+            nameColor: "#ff4d4d",
+            sprite: "https://i.ibb.co/0JZX2Nk/1047-10773900545b8730-1.png"
+          }
+        },
+        {
+          text: "Olhar para Nathaniel com um sorriso de desculpas.",
+          response: {
+            name: "Isa",
+            text: "Obrigada, Nath. Já voltamos.",
+            sprite: "https://i.ibb.co/hxMgkpSp/61-Sem-T-tulo-20250615175830.png"
+          }
+        }
+      ];
+
+      let currentDialogueIndex = 0;
+      const dialogueBox = document.getElementById('dialogue-box');
+      const characterNameElement = document.getElementById('character-name');
+      const dialogueElement = document.getElementById('dialogue');
+      const characterSprite = document.getElementById('character-sprite');
+      const choicesContainer = document.getElementById('choices-container');
+
+      function showDialogue(dialogue) {
+        // check for new choice trigger
+        characterNameElement.textContent = dialogue.name;
+        // allow dialogues to provide HTML (for tilt/styling) when needed
+        if (dialogue.rawHtml) {
+          dialogueElement.innerHTML = dialogue.text;
+        } else {
+          dialogueElement.textContent = dialogue.text;
+        }
+        if (dialogue.nameColor) {
+          characterNameElement.style.color = dialogue.nameColor;
+        } else {
+          characterNameElement.style.color = '#9370DB';
+        }
+        if (!dialogue.keepSprite) {
+          characterSprite.src = dialogue.sprite || '';
+        }
+        if (dialogue.background) {
+          document.body.style.backgroundImage = `url('${dialogue.background}')`;
+        }
+        
+        if (dialogue.startBGM) {
+          bgmPlayer.play().catch(e => console.log('BGM playback failed:', e));
+        }
+
+        // Only checking for the used choices
+        if (dialogue.showChoices14) {
+          showChoices14();
+        }
+        if (dialogue.showChoices15) {
+          showChoices15();
+        }
+        if (dialogue.showChoices16) {
+          showChoices16();
+        }
+        if (dialogue.showChoices17) {
+          showChoices17();
+        }
+        
+        if (dialogue.showImageOverlay) {
+          const overlay = document.createElement('div');
+          overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          `;
+          const imageContainer = document.createElement('div');
+          imageContainer.style.position = 'relative';
+          const img = document.createElement('img');
+          img.src = dialogue.imageUrl;
+          img.style.cssText = `
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 10px;
+          `;
+          const closeBtn = document.createElement('button');
+          closeBtn.innerHTML = '&#xd7;';
+          closeBtn.style.cssText = `
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2001;
+            padding: 5px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+          `;
+          closeBtn.onclick = () => {
+            document.body.removeChild(overlay);
+          };
+          imageContainer.appendChild(img);
+          imageContainer.appendChild(closeBtn);
+          overlay.appendChild(imageContainer);
+          document.body.appendChild(overlay);
+        }
+        
+        if (dialogue.showGift) {
+          const giftOverlay = document.getElementById('gift-overlay');
+          const giftBox = document.getElementById('gift-box');
+          const giftImage = document.getElementById('gift-image');
+          giftOverlay.style.display = 'flex';
+          giftBox.style.display = 'block';
+          giftBox.onclick = () => {
+            giftBox.style.display = 'none';
+            giftImage.style.display = 'block';
+            giftImage.src = 'https://i.ibb.co/bRdgd00R/image.png';
+          };
+          const closeButton = document.querySelector('#gift-overlay #close-button');
+          closeButton.onclick = () => {
+            giftOverlay.style.display = 'none';
+            giftBox.style.display = 'none';
+            giftImage.style.display = 'none';
+          };
+        }
+        if (dialogue.showGameGift) {
+          const giftOverlay = document.createElement('div');
+          giftOverlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          `;
+          const giftBox = document.createElement('div');
+          giftBox.style.cssText = `
+            width: 200px;
+            height: 200px;
+            background: #888888;
+            cursor: pointer;
+            transition: transform 0.3s;
+          `;
+          const giftImage = document.createElement('img');
+          giftImage.style.cssText = `
+            display: none;
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 10px;
+          `;
+          giftImage.src = 'https://i.ibb.co/y0hCXXJ/images-7.jpg';
+          const closeBtn = document.createElement('button');
+          closeBtn.innerHTML = '&#xd7;';
+          closeBtn.style.cssText = `
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2001;
+            padding: 5px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+          `;
+          giftBox.onclick = () => {
+            giftBox.style.display = 'none';
+            giftImage.style.display = 'block';
+          };
+          closeBtn.onclick = () => {
+            document.body.removeChild(giftOverlay);
+          };
+          const container = document.createElement('div');
+          container.style.position = 'relative';
+          container.appendChild(giftBox);
+          container.appendChild(giftImage);
+          giftOverlay.appendChild(container);
+          giftOverlay.appendChild(closeBtn);
+          document.body.appendChild(giftOverlay);
+        }
+        if (dialogue.showPriyaGift) {
+          const giftOverlay = document.createElement('div');
+          giftOverlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          `;
+          const giftBox = document.createElement('div');
+          giftBox.style.cssText = `
+            width: 200px;
+            height: 200px;
+            background: #888888;
+            cursor: pointer;
+            transition: transform 0.3s;
+          `;
+          const giftImage = document.createElement('img');
+          giftImage.style.cssText = `
+            display: none;
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 10px;
+          `;
+          giftImage.src = 'https://i.ibb.co/N2fspT3k/images-8.jpg';
+          const closeBtn = document.createElement('button');
+          closeBtn.innerHTML = '&#xd7;';
+          closeBtn.style.cssText = `
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2001;
+            padding: 5px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+          `;
+          giftBox.onclick = () => {
+            giftBox.style.display = 'none';
+            giftImage.style.display = 'block';
+          };
+          closeBtn.onclick = () => {
+            document.body.removeChild(giftOverlay);
+          };
+          const container = document.createElement('div');
+          container.style.position = 'relative';
+          container.appendChild(giftBox);
+          container.appendChild(giftImage);
+          giftOverlay.appendChild(container);
+          giftOverlay.appendChild(closeBtn);
+          document.body.appendChild(giftOverlay);
+        }
+        if (dialogue.showNathanielGift) {
+          const giftOverlay = document.createElement('div');
+          giftOverlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          `;
+          const giftBox = document.createElement('div');
+          giftBox.style.cssText = `
+            width: 200px;
+            height: 200px;
+            background: #888888;
+            cursor: pointer;
+            transition: transform 0.3s;
+          `;
+          const giftImage = document.createElement('img');
+          giftImage.style.cssText = `
+            display: none;
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 10px;
+          `;
+          giftImage.src = 'https://i.ibb.co/dJBdk5Zj/file-000000002858622f9d60a65942884525.png';
+          const closeBtn = document.createElement('button');
+          closeBtn.innerHTML = '&#xd7;';
+          closeBtn.style.cssText = `
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2001;
+            padding: 5px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+          `;
+          giftBox.onclick = () => {
+            giftBox.style.display = 'none';
+            giftImage.style.display = 'block';
+          };
+          closeBtn.onclick = () => {
+            document.body.removeChild(giftOverlay);
+          };
+          const container = document.createElement('div');
+          container.style.position = 'relative';
+          container.appendChild(giftBox);
+          container.appendChild(giftImage);
+          giftOverlay.appendChild(container);
+          giftOverlay.appendChild(closeBtn);
+          document.body.appendChild(giftOverlay);
+        }
+      }
+
+      function showResponse(response) {
+        characterNameElement.textContent = response.name;
+        dialogueElement.textContent = response.text;
+        characterNameElement.style.color = response.nameColor;
+        characterSprite.src = response.sprite;
+      }
+
+      function advanceDialogue() {
+        if (currentDialogueIndex < kitchenDialogues.length) {
+          showDialogue(kitchenDialogues[currentDialogueIndex]);
+          currentDialogueIndex++;
+        }
+      }
+
+      function showChoices14() {
+        dialogueBox.style.display = 'none';
+        choicesContainer.style.display = 'flex';
+        choicesContainer.innerHTML = '';
+        choices14.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.className = 'choice-btn';
+          button.textContent = choice.text;
+          button.onclick = () => handleChoice14(index);
+          choicesContainer.appendChild(button);
+        });
+      }
+
+      function handleChoice14(choiceIndex) {
+        choicesContainer.style.display = 'none';
+        dialogueBox.style.display = 'block';
+        const response = choices14[choiceIndex].response;
+        showResponse(response);
+      }
+
+      function showChoices15() {
+        dialogueBox.style.display = 'none';
+        choicesContainer.style.display = 'flex';
+        choicesContainer.innerHTML = '';
+        choices15.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.className = 'choice-btn';
+          button.textContent = choice.text;
+          button.onclick = () => handleChoice15(index);
+          choicesContainer.appendChild(button);
+        });
+      }
+
+      function handleChoice15(choiceIndex) {
+        choicesContainer.style.display = 'none';
+        dialogueBox.style.display = 'block';
+        const response = choices15[choiceIndex].response;
+        showResponse(response);
+      }
+
+      function showChoices16() {
+        dialogueBox.style.display = 'none';
+        choicesContainer.style.display = 'flex';
+        choicesContainer.innerHTML = '';
+        choices16.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.className = 'choice-btn';
+          button.textContent = choice.text;
+          button.onclick = () => handleChoice16(index);
+          choicesContainer.appendChild(button);
+        });
+      }
+
+      function handleChoice16(choiceIndex) {
+        choicesContainer.style.display = 'none';
+        dialogueBox.style.display = 'block';
+        const response = choices16[choiceIndex].response;
+        showResponse(response);
+      }
+
+      function showChoices17() {
+        dialogueBox.style.display = 'none';
+        choicesContainer.style.display = 'flex';
+        choicesContainer.innerHTML = '';
+        choices17.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.className = 'choice-btn';
+          button.textContent = choice.text;
+          button.onclick = () => handleChoice17(index);
+          choicesContainer.appendChild(button);
+        });
+      }
+
+      function handleChoice17(choiceIndex) {
+        choicesContainer.style.display = 'none';
+        dialogueBox.style.display = 'block';
+        const response = choices17[choiceIndex].response;
+        showResponse(response);
+      }
+
+      dialogueBox.addEventListener('click', advanceDialogue);
+      advanceDialogue();
+    });
+  </script>
+</head>
+<body>
+  <div id="game-container">
+    <img id="character-sprite" alt="character">
+    <div id="dialogue-box">
+      <div id="character-name"></div>
+      <div id="dialogue"></div>
+    </div>
+    <div id="choices-container"></div>
+  </div>
+
+  <div id="gift-overlay">
+    <div class="gift-container">
+      <button id="close-button">&#xd7;</button>
+      <div id="gift-box"></div>
+      <img id="gift-image" src="https://i.ibb.co/x700PvK/OIG1.jpg" alt="Gift">
+    </div>
+  </div>
+
+  <div id="letter-overlay">
+    <div id="letter-content">
+      Para minha melhor amiga Isa!
+
+      Preparei uma cole&#xe7;&#xe3;o de roupas INCR&#xcd;VEL para voc&#xea;!
+
+      S&#xe3;o pe&#xe7;as super coloridas e estilosas que eu mesmo escolhi pensando no seu estilo &#xfa;nico. Tem at&#xeate; algumas pe&#xe7;as combinando com as minhas!
+
+      E o melhor: vamos fazer um desfile de moda particular depois! Vai ser T&#xc3;O divertido!
+
+      Afinal, ningu&#xe9;m entende mais de moda e estilo do que eu!
+
+      Com muito estilo, Alexy &#x1f499;
+      <button id="close-button" style="position: absolute; top: 10px; right: 10px;">&#xd7;</button>
+    </div>
+  </div>
+</body>
+</html>
